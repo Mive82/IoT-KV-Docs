@@ -1,0 +1,214 @@
+\documentclass[12pt, a4paper]{article}
+% \usepackage{background}
+\usepackage[backend=bibtex,style=numeric,sorting=nyt]{biblatex}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{dirtree}
+\usepackage{float} % needed for the H option for figures
+\usepackage{subcaption}
+\usepackage{amsfonts}
+\usepackage{tikz} 
+\usepackage[export]{adjustbox}
+\usepackage{minted}
+\usepackage{geometry}
+\usepackage[framemethod=TikZ]{mdframed} 
+\usepackage{enumitem}
+\usepackage{makecell}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{csquotes}
+\usepackage[croatian]{babel}
+\usepackage{sectsty}
+\usepackage{mdframed}
+\usepackage{pdfpages}
+\usepackage{titlesec}
+\usepackage{secdot}
+\usepackage{fancyhdr}
+\usepackage{indentfirst}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+
+%% Dotted section line in Table of contents
+\makeatletter
+\renewcommand*\l@section[2]{%
+  \ifnum \c@tocdepth >\m@ne
+  \addpenalty{-\@highpenalty}%
+  \begingroup
+  \parindent\z@ 
+  \rightskip\@pnumwidth
+  \parfillskip -\@pnumwidth
+  \leavevmode  
+  \@dottedtocline{0}{0em}{1.5em}{%
+    \bfseries #1}{\nobreak\hfil \nobreak\hb@xt@\@pnumwidth{\hss #2}}%
+  \penalty\@highpenalty
+  \endgroup
+  \fi
+}
+\makeatother
+%%
+
+\definecolor{LightGray}{gray}{0.9}
+\fancyheadoffset[R]{0cm}
+\fancyfoot[R]{ \thepage}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan,
+    pdftitle={Modernizacija garažnih vrata},
+    }
+
+\setmintedinline{frame=lines,
+framesep=2mm,
+baselinestretch=1.0,
+fontsize=\footnotesize,
+linenos}
+\setminted{frame=none,
+framesep=2mm,
+baselinestretch=1.0,
+fontsize=\footnotesize}
+% page geom
+\geometry{
+    a4paper,
+    left=25mm,
+    right=25mm,
+    top=25mm,
+    bottom=25mm
+}
+
+\linespread{1.5}
+
+\setmainfont{Times New Roman}
+% \setsansfont{Arial}
+\setmonofont{Times New Roman}
+
+\DeclareCaptionLabelFormat{custom}
+{%
+    \textit{\textbf{#1 #2.}}
+}
+
+% Separator style
+\DeclareCaptionLabelSeparator{custom}{}
+
+% Caption format    
+\DeclareCaptionFormat{custom}
+{%
+    #1#2\textit{#3}
+}
+
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\counterwithin{listing}{section}
+\captionsetup
+{
+    format=custom,%
+    labelformat=custom,%
+    labelsep=custom
+}
+
+
+\makeatletter
+\patchcmd{\l@section}{#1}{\MakeUppercase{#1}}{}{}
+\makeatother
+
+
+\titlespacing*{\section}{0em}{*3}{*2.5}
+\titlespacing*{\subsection}{1em}{*3}{*2}
+\titlespacing*{\subsubsection}{2em}{*2.5}{*1.0}
+
+\titleformat{\section}
+  {\fontsize{14}{16}\bfseries\selectfont\MakeUppercase}{\thesection.}{0.3em}{}
+
+\titleformat{\subsection}
+  {\fontsize{14}{12}\bfseries\selectfont}{\thesubsection.}{0.3em}{}
+
+\titleformat{\subsubsection}
+  {\fontsize{12}{9}\bfseries\selectfont}{\thesubsubsection.}{0.3em}{}
+
+\begin{document}
+
+\sectionfont{
+  \fontsize{14}{16}
+  \selectfont
+  \MakeUppercase
+}
+
+\subsectionfont{
+  \fontsize{14}{12}
+  \selectfont
+}
+
+\subsubsectionfont{
+  \fontsize{12}{9}
+  \selectfont
+}
+\renewcommand\bibname{Literatura}
+\renewcommand{\listingscaption}{Kod}
+\newenvironment{code}{\captionsetup{type=listing}}{}
+\selectlanguage{croatian}
+
+\begin{titlepage}
+
+\begin{center}
+\fontsize{14}{16}
+\selectfont
+\textbf{SVEUČILIŠTE JOSIPA JURJA STROSSMAYERA U OSIJEKU
+FAKULTET ELEKTROTEHNIKE, RAČUNARSTVA I
+INFORMACIJSKIH TEHNOLOGIJA OSIJEK}
+
+\bigskip
+\vspace{9mm}
+\textbf{Sveučilišni studij}
+
+\fontsize{18}{18}
+\selectfont
+\bigskip
+\vspace{50mm}
+\textbf{MODERNIZACIJA (RETROFITTING) GARAŽNIH VRATA}
+
+\fontsize{14}{14}
+\selectfont
+\bigskip
+\textbf{Dokumentacija projekta}
+
+\fontsize{16}{16}
+\selectfont
+\bigskip
+\vspace{27mm}
+\textbf{Mislav Milinković}
+
+\textbf{Ivan Brajinović}
+
+\fontsize{14}{14}
+\selectfont
+\vspace*{\fill}
+\textbf{Osijek, 2025.}
+\end{center}
+\end{titlepage}
+
+\fontsize{12}{12}\selectfont
+%=================================
+
+\pagenumbering{gobble}
+
+% Maksimalna dubina 2
+\setcounter{tocdepth}{2}
+
+{
+  \hypersetup{linkcolor=black}
+% or \hypersetup{linkcolor=black}, if the colorlinks=true option of hyperref is used
+  \tableofcontents
+}
+\newpage
+
+\pagenumbering{arabic}
+
+\include{sections/1-intro}
+\include{sections/2-specifications}
+
+
+\end{document}

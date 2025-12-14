@@ -1,0 +1,32 @@
+\newpage
+\section{Specifikacije zahtjeva s obzirom na konačno rješenje}
+
+Projekt je retrofit postojećeg garažnog sustava, što znači da
+se mora sastojati od
+\begin{itemize}
+    \item Makete garaže
+    \item `Pametnog' retrofit sustava
+    \item Servera sa Home Assistant platformom
+    \item `Pametnog' daljinskog upravljača
+\end{itemize}
+
+S obzirom da je sustav zamišljen kao nadogradnja na postojeći
+jednostavan sustav, potrebno je prvo napraviti funkcionalnu maketu
+takvog sustava.
+On mora raditi neovisno o bilo kakvim nadogradnjama, te ga one ne bi smjele
+sputavati u redovnom radu.
+
+Nadogradnja sustava se svodi na mogućnost daljinskog upravljanja preko MQTT
+i ESPNOW protokola. Cilj je sustav spojiti na već postojeću Home Assistant instancu
+na mreži te ga integrirati u postojeći smart home sustav. Također,
+infotainment sustav u automobilu koji je temeljen na ESP32 sustavu
+može pomoću ESPNOW protokola upravljati garažnim vratima kada je u njihovoj blizini.
+
+\subsection{Use case dijagram}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphics[width=\textwidth]{images/hla.pdf}
+        \caption{High-level overview}
+    \end{center}    
+\end{figure}
