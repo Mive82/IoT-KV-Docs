@@ -8,13 +8,13 @@ interakcije sa `pametnim' dijelom sustava. Zbog toga smo odlučili
 koristiti Atmega 328p mikroupravljač i plan je napisati softver
 sa minimalnim ovisnostima o vanjskim bibliotekama.
 
-Na samu atmegu ćemo spojiti DC motor koji će simulirati motor
+Na samu atmegu ćemo spojiti DC motor putem H-mosta koji će simulirati motor
 garažnih vrata, dva limit switcha, te matrično tipkalo za unos pristupne šifre.
 S obzirom da model neće zapravo imati vrata, limit switchevi će se morati
 aktivirati ručno.
 
-Dodatno, plan je implementirati jednostavnu mogućnost upravljanja i 
-dojave stanja preko I2C sabirnice.
+Dodatno, postoji mogućnost jednostavnog upravljanja i dojave stanja preko I2C sabirnice,
+vidi \ref{subsubsec:i2c-comms}.
 
 \begin{figure}[H]
     \begin{center}
@@ -30,20 +30,30 @@ Priključili bi i ultrazvučni senzor kako bi detektirali prisutnost vozila
 u garaži. Dodatno, na ESP32 bi dodali RFID čitač, te omogućili pristup garaži
 na takav način.
 
-\subsection{Detalji: Tipkalo}
+\subsection{Pregled alternativa}
+
+Trenutni sustav je zamišljen kao nadogradnja postojećeg, te bi se cijeli
+sustav sa Atmega328p mikroupravljačem mogao izbaciti jer služi samo kao simulacija.
+
+Međutim, ako gledamo na sustav kao da je pravi, ta dva sustava (Atmega i ESP32) bi se
+mogla konsolidirati u jedan sustav sa ESP32 mikroupravljačem. 
+Jedina manjkavost ESP32 sustava je nedovoljan broj
+GPIO pinova, no to se može rješiti uz pomoć GPIO expandera.
+
+\subsection{Detalji implementacije}
+
+U sljedećem dijelu ćemo pojasniti neke detalje oko implementacije pojedinih komponenti
+sustava.
+
+\subsubsection{Tipkalo}
 
 Na matrično tipkalo moramo dovesti 8 žica. S obzirom na način kako
 ta tipkala funkcioniraju, bilo bi poželjno koristiti hardverske prekide
 kako ne bismo gubili procesorsko vrijeme na čekanje. Kako 4 žice odgovaraju
 redovima, a druge 4 stupcima, odlučili smo stupce spojiti na pinove
-\texttt{PD4} do \texttt{PD7}, a retke od \texttt{PB0} do \texttt{PB3}.
-Na taj način možemo iskoristiti \texttt{PCINTn} prekide kako bi pokrenuli
-proceduru čitanja tipkala.
+\texttt{PD4} do \texttt{PD7}, a retke od \texttt{PC0} do \texttt{PC3}.
 
-\textbf{Napomena:} Postoji mogućnost promjene pinova za retke jer zauzimaju
-pinove koji imaju mogućnost PWM-a za upravljanje motorima.
-
-\subsection{Detalji: Motori}
+\subsubsection{Motori}
 
 Upravljanje motorom postižemo uz pomoć H-mosta i dva pina na Atmegi.
 Radi jednostavnosti možemo H-most spojiti na bilo koja dva pina, ali
@@ -52,7 +62,11 @@ U idealnom slučaju bismo H-most spojili na pinove koji imaju mogućnost
 PWM-a (\texttt{PB1} i \texttt{PB2}) te uz pomoć PID regulatora ostvarili
 finu kontrolu brzine motora.
 
-\subsection{Detalji: I2C komunikacija}
+\textbf{Napomena:} U trenutnoj implementaciji nije moguće napraviti
+PID regulator zbog nedostatka enkodera na DC motoru.
+
+\subsubsection{I2C komunikacija}
+\label{subsubsec:i2c-comms}
 
 Kako želimo Atmegu napraviti da bude što jednostavnija, I2C protokol
 će također biti jednostavan. Sastojat će se od jednog `registra' gdje
@@ -82,7 +96,7 @@ Kako želimo Atmegu napraviti da bude što jednostavnija, I2C protokol
     \caption{Popis registara za I2C komunikaciju}
 \end{table}
 
-\subsection{Detalji - ESP32}
+\subsubsection{ESP32}
 
 ESP32 je mikroupravljač sa WiFi mogućnostima. On će biti spojen na garažna
 vrata i komunicirati s njima putem I2C protokola. ESP će biti spojen na lokalnu
@@ -100,7 +114,7 @@ garažom:
 Osim upravljanja, na ESP će biti spojen ultrazvučni senzor koji omogućuje
 detekciju prisutnosti automobila u garaži.
 
-\subsection{Detalji - ESPNOW}
+\subsubsection{ESPNOW}
 
 ESPNOW je bežični komunikacijski protokol razvijen od strane Espressif-a za
 korištenje u ESP32 obitelji mikroupravljača. Protokol je u potpunosti point
@@ -111,3 +125,53 @@ na lokalnu mrežu ili internet kao npr. automobil.
 \bigskip
 Detalji korištenja ESPNOW protokola će biti definirani kada se dođe
 do faze razvijanja firmware-a za ESP32.
+
+\subsection{Pregled troškova}
+
+Sada ćemo pregledati detaljni popis komponenti i njihov trošak za svaki
+sustav pojedinačno. Nećemo gledati sustav u automobilu jer se podrazumijeva
+da je on već postojeći dio automobila.
+
+\noindent
+\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}
+    \begin{table}[H]
+        \caption{Cijena garažnog kontrolera}
+        \begin{tabularx}{\textwidth} { 
+            | >{\raggedleft\arraybackslash}X 
+            | l | }
+            \hline
+            Arduino UNO & Previše € \\
+            \hline
+            Matrično tipkalo & IZNOS \\
+            \hline
+            DC Motor & IZNOS \\
+            \hline
+            L298N Motor Driver & IZNOS \\
+            \hline
+            Tipkalo x2 & IZNOS \\
+            \hline
+            Napajanje & IZNOS \\
+            \hline
+        \end{tabularx}
+    \end{table}
+\end{minipage}
+\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}
+    \begin{table}[H]
+        \caption{Cijena `pametne' nadogradnje}
+        \begin{tabularx}{\textwidth} { 
+        | >{\raggedleft\arraybackslash}X 
+        | l | }
+            \hline
+            Dasduino CONNECTPLUS & 9€ \\
+            \hline
+            NXP MFRC522 (NFC) & IZNOS \\
+            \hline
+            HC-SR04 & IZNOS \\ % Ultrazvucni senzor
+            \hline
+            Level shifter & IZNOS \\
+            \hline
+            Raspberry Pi & IZNOS \\
+            \hline
+        \end{tabularx}
+    \end{table}
+\end{minipage}
