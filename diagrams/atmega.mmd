@@ -1,0 +1,11 @@
+stateDiagram-v2
+    Idle
+    MotorStop: Zaustavi motor
+    Motor: Pokreni motor
+    PIN: Unos znamenke
+    Idle --> PIN: Pritisnuta tipka na tipkalu
+    Motor --> Idle
+    PIN --> Idle: Prošlo 5 sekundi \n ili neispravan pin
+    PIN --> Motor: PIN ispravan
+    Idle --> MotorStop: Zahtjev za prekidom
+    MotorStop --> Idle

@@ -1,0 +1,113 @@
+\newpage
+
+\section{Prijedlog hardverskog rješenja}
+
+Za početak ćemo se fokusirati na izradu makete same garaže.
+Glavni zahtjev na ovaj sustav jest da radi samostalno bez ikakve
+interakcije sa `pametnim' dijelom sustava. Zbog toga smo odlučili
+koristiti Atmega 328p mikroupravljač i plan je napisati softver
+sa minimalnim ovisnostima o vanjskim bibliotekama.
+
+Na samu atmegu ćemo spojiti DC motor koji će simulirati motor
+garažnih vrata, dva limit switcha, te matrično tipkalo za unos pristupne šifre.
+S obzirom da model neće zapravo imati vrata, limit switchevi će se morati
+aktivirati ručno.
+
+Dodatno, plan je implementirati jednostavnu mogućnost upravljanja i 
+dojave stanja preko I2C sabirnice.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphics[width=0.8\textwidth]{images/overview.jpg}
+        \caption{Gotova maketa garaže}
+    \end{center}
+\end{figure}
+
+Kao nadogradnju na postojeći sustav ćemo dodati ESP32 koji će omogućiti
+mrežnu povezanost te upravljanje garažom preko mreže. Koristili bi
+I2C sučelje na Atmegi kako bi upravljali garažom i čitali stanje vrata.
+Priključili bi i ultrazvučni senzor kako bi detektirali prisutnost vozila
+u garaži. Dodatno, na ESP32 bi dodali RFID čitač, te omogućili pristup garaži
+na takav način.
+
+\subsection{Detalji: Tipkalo}
+
+Na matrično tipkalo moramo dovesti 8 žica. S obzirom na način kako
+ta tipkala funkcioniraju, bilo bi poželjno koristiti hardverske prekide
+kako ne bismo gubili procesorsko vrijeme na čekanje. Kako 4 žice odgovaraju
+redovima, a druge 4 stupcima, odlučili smo stupce spojiti na pinove
+\texttt{PD4} do \texttt{PD7}, a retke od \texttt{PB0} do \texttt{PB3}.
+Na taj način možemo iskoristiti \texttt{PCINTn} prekide kako bi pokrenuli
+proceduru čitanja tipkala.
+
+\textbf{Napomena:} Postoji mogućnost promjene pinova za retke jer zauzimaju
+pinove koji imaju mogućnost PWM-a za upravljanje motorima.
+
+\subsection{Detalji: Motori}
+
+Upravljanje motorom postižemo uz pomoć H-mosta i dva pina na Atmegi.
+Radi jednostavnosti možemo H-most spojiti na bilo koja dva pina, ali
+u tom slučaju gubimo mogućnost fine kontrole brzine motora.
+U idealnom slučaju bismo H-most spojili na pinove koji imaju mogućnost
+PWM-a (\texttt{PB1} i \texttt{PB2}) te uz pomoć PID regulatora ostvarili
+finu kontrolu brzine motora.
+
+\subsection{Detalji: I2C komunikacija}
+
+Kako želimo Atmegu napraviti da bude što jednostavnija, I2C protokol
+će također biti jednostavan. Sastojat će se od jednog `registra' gdje
+će pojedini bitovi imati određeno značenje.
+
+\begin{table}[H]
+    \begin{tabularx}{\textwidth} { 
+    | >{\raggedright\arraybackslash}X 
+    | >{\raggedright\arraybackslash}X 
+    | >{\raggedright\arraybackslash}X | }
+        \hline
+        \textbf{Register offset} & \textbf{Bit range} & \textbf{Značenje} \\
+        \hline
+        \hline
+        \multirow{7}{*}{\texttt{0x0}} & 0 (W) & Aktiviraj garažu\\
+        \cline{2-3}
+        & 1:7 (R) & Stanje garaže: 
+                \newline \textbf{0} - Nedefinirano 
+                \newline \textbf{1} - Zatvorena 
+                \newline \textbf{2} - Zaustavljena prilikom zatvaranja
+                \newline \textbf{3} - Otvorena
+                \newline \textbf{4} - Zaustavljena prilikom otvaranja
+                \newline \textbf{5} - Otvara se
+                \newline \textbf{6} - Zatvara se \\
+        \hline
+    \end{tabularx}
+    \caption{Popis registara za I2C komunikaciju}
+\end{table}
+
+\subsection{Detalji - ESP32}
+
+ESP32 je mikroupravljač sa WiFi mogućnostima. On će biti spojen na garažna
+vrata i komunicirati s njima putem I2C protokola. ESP će biti spojen na lokalnu
+WiFi mrežu i komunicirati sa lolaknim MQTT brokerom.
+Na taj način će omogućiti udaljeno upravljanje garažnim vratima, te uvid u
+njihovo trenutno stanje.
+
+\bigskip
+Osim MQTT, ESP će omogućiti još dva načina pristupa, odnosno, upravljanja
+garažom:
+\begin{itemize}
+    \item Pristup putem RFID kartica koristeći modul sa NXP MFRC522 čitačem RFID kartica
+    \item Upravljanje direktno iz automobila korištenjem ESPNOW protokola.
+\end{itemize}
+Osim upravljanja, na ESP će biti spojen ultrazvučni senzor koji omogućuje
+detekciju prisutnosti automobila u garaži.
+
+\subsection{Detalji - ESPNOW}
+
+ESPNOW je bežični komunikacijski protokol razvijen od strane Espressif-a za
+korištenje u ESP32 obitelji mikroupravljača. Protokol je u potpunosti point
+to point te ne ovisi o vanjskim hub uređajima za komunikaciju, stoga je
+idealan za upravljanje garažom sa uređaja koji neće nužno biti spojeni
+na lokalnu mrežu ili internet kao npr. automobil.
+
+\bigskip
+Detalji korištenja ESPNOW protokola će biti definirani kada se dođe
+do faze razvijanja firmware-a za ESP32.

@@ -13,4 +13,3 @@ clean:
 	rm -f $(TARGET).aux *.log *.out *.toc *.fdb_latexmk *.fls *.xdv $(AUXS)
 	rm -f $(TARGET)-blx.bib $(TARGET).bbl $(TARGET).blg $(TARGET).run.xml $(TARGET).synctex.gz
 	rm -rf _minted
-	rm -f $(TARGET).pdf

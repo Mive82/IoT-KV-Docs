@@ -1,0 +1,6 @@
+flowchart TD
+    B --> C{Pogledaj stanje vrata}
+    A[Idle] --> B(Vrata aktivirana)
+    C -- Vrata dolje -->D[Idi gore]
+    C -- Vrata gore -->E[Idi dolje]
+    C -- Vrata se kreću -->F[Stani]
