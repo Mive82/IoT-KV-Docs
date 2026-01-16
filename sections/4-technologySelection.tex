@@ -1,0 +1,51 @@
+\newpage
+
+\section{Odabir tehnologija s obzirom na problem i prikladnost}
+
+Jedan od prvih, velikih i utjecajnih problema sa kojima se susreće svaki projekt se odnosi na odabir tehnologija koje su najprikladnije za rješavanje ciljanog problema pa samim tim ni ovaj (projekt) nije izuzetak. Problem se manifestira ponajprije zbog korijena svakog poduzetničkog pothvata, ostvarivanje najveće moguće dobiti uz mini uloženi rad, trud i kapital. Samim tim, česta vodilja prilikom odabira tehnologija je njihova cijena međutim ona nije (ili bar ne bi trebala biti) jedina točka koja se razmatra. Nju usko prate korisničko iskustvo odnosno koliko jednostavno, brzo i učinkovito se ona može koristiti kako bi se riješio problem kao i sama dostupnost pojedinih tehnologija obzirom na okolnosti u kojima se projekt realziria.
+
+U prvom dijelu se radi osvrt na dostupne tehnologije koje pružaju mogućnosti pogodne za rješavanje problema unutar projekta. Prilikom analize, srodne tehnologije su grupirane kako nema smisla miješati "jabuke i kruške" te je isti pristup korišten u osvrtu. U drugom dijelu se radi osvrt na odabrane tehnologije zadržavajući istu strukturu.
+
+
+\subsection{Osvrt na dostupne tehnologije}
+
+\textbf{Mikroupravljači} razmatrani su ATmega328P, ESP8266 i ESP32. ATmega328P se često koristi u jednostavnim, pouzdanim embedded sustavima, dok ESP32 nudi napredne mogućnosti mrežne komunikacije (WiFi, ESPNOW).
+
+\textbf{Komunikacijski protokoli} analizirani su I2C, UART, SPI za lokalnu komunikaciju te MQTT, HTTP i ESPNOW za bežičnu komunikaciju.
+
+\textbf{SmartHome platforme} razmatrane su Home Assistant, OpenHAB i komercijalna rješenja (npr. Tuya, Google Home).
+
+\textbf{Načini autentikacije i upravljanja} tipkalo, RFID/NFC sustavi, mobilne aplikacije i daljinski upravljači
+
+\textbf{Motori i upravljačka elektronika} DC motor s H-mostom, servo motori i stepper motori.
+
+
+\subsection{Osvrt na odabrane tehnologije}
+
+% jer je to jedan od 2 moguća mikroupravljača
+\textbf{ATmega328P} kao glavni mikroupravljač osnovnog (neovisnog) sustava garažnih vrata jer omogućuje jednostavan, pouzdan i deterministički rad garažnih vrata bez ovisnosti o mreži ili pametnim komponentama.
+Alternativa: korištenje ESP32 kao jedinog mikroupravljača, no time bi se povećala složenost sustava.
+
+% jer je to jedini mikroupravljač koji se može spojiti na mrežu kojim raspolažemo
+\textbf{ESP32} kao komunikacijski i „smart“ modul sustava zbog integriranog WiFi-ja, podrške za MQTT i ESPNOW protokol te velike zajednice i podrške.
+Alternativa: ESP8266, koji je jeftiniji, ali nema podršku za ESPNOW u istom opsegu i ima manje resursa.
+
+\textbf{I2C} sabirnica za komunikaciju između ATmege i ESP32 jer omogućuje jednostavnu, dvožičnu komunikaciju i jasno definiranu master–slave arhitekturu.
+Alternativa: UART (manje skalabilan) ili SPI (složeniji i zahtijeva više vodova).
+
+% jer smo ga radili na labosima
+\textbf{MQTT} protokol za integraciju sustava s Home Assistant platformom jer je lagan, pouzdan i standard u IoT i smart home sustavima.
+Alternativa: HTTP REST, koji je manje učinkovit i stvara veće mrežno opterećenje.
+
+\textbf{ESPNOW } protokol za izravnu komunikaciju između automobila i garažnih vrata jer ne zahtijeva WiFi mrežu niti internet vezu, što je ključno za pouzdano lokalno upravljanje.
+Alternativa: Bluetooth ili WiFi Direct, koji imaju veću latenciju ili složeniju konfiguraciju.
+
+\textbf{HomeAssistant} kao centralna smart home platforma zbog otvorenog koda, fleksibilnosti i lake integracije s MQTT uređajima.
+Alternativa: komercijalna rješenja koja su zatvorenog koda i ograničena prilagodbama.
+
+\textbf{DC motor s H-mostom} za pogon garažnih vrata jer pruža jednostavno i učinkovito rješenje
+Alternativa: relejno upravljanje motorom, servo motor, koračni motor te integrirane motorne drivere, koji nude različite razine jednostavnosti, preciznosti i fleksibilnosti, ali uz veća ograničenja ili složenost u odnosu na klasični H-most.
+
+% jer je nam trebalo još nešto da dodamo da ispunimo kvotu od 2 senzora i 2 aktuatora
+\textbf{RFID (MFRC522)} za dodatni način autentifikacije korisnika
+Alternativa: tipkovnica s PIN-om, mobilna aplikacija ili web sučelje, Bluetooth autentifikacija, biometrijska rješenja i NFC putem pametnog telefona, koja nude različite razine sigurnosti i praktičnosti, ali često zahtijevaju dodatnu infrastrukturu ili složeniju implementaciju.
