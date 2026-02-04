@@ -1,0 +1,104 @@
+\newpage
+
+\section{Strategija razvoja i ispitivanja rješenja}
+
+Razvoj bilo kakvog sustava bi trebao započeti sa detaljnim istraživanjem
+zahtjeva. Tijekom toga ćemo odabrati nekoliko potencijalnih tehnologija
+koje ćemo razmotriti za potencijalno korištenje. Tek nakon što detaljno 
+istražimo sve mogućnosti, te utvrdimo da one ispunjavaju sve naše potrebe,
+možemo krenuti u razvoj sustava sa tim komponentama.
+
+\bigskip
+Ako razvoju sustava pristupimo na takav način, možemo uvelike smanjiti ili čak eliminirati
+probleme tijekom razvoja jer nas ništa neće iznenaditi.
+Jedini problemi koje možemo imati u tom slučaju je neispravan hardver,
+ali taj problem se rješi tako što nabavimo više komponenti kako bi ih
+mogli zamjeniti što prije.
+
+\subsection{Provjeravanje funkcionalnosti sustava}
+
+Prije nego što je započeo razvoj softvera, hardver cijelog sustava
+je već bio isplaniran i posložen. Svaka komponenta je bila pojedinačno
+testirana i neispravni dijelovi zamijenjeni.
+
+\bigskip
+Softver je pisan na modularan način tako da se svaka komponenta može
+posebno uključiti ili isključiti tijekom kompilacije bez negativnog
+utjecaja na ostatak programa. To nam je omogućilo da na jednostavan
+način izoliramo, razvijamo i testiramo svaku programsku komponentu posebno.
+Kada utvrdimo da komponente funkcioniraju same po sebi tada ih možemo
+povezati sa ostalim komponentama te ih testirati sve zajedno. To je
+jedna od prednosti kod strukturiranja programa kao spoj više labavo 
+povezanih komponenti.
+
+\subsection{Puštanje sustava u pogon i inicijalne pretpostavke}
+
+S obzirom da se cijeli sustav sastoji od više labavo povezanih dijelova,
+svaki dio sustava se može samostalno pustiti u pogon bez da ovisi o 
+nekom drugom dijelu.
+
+\bigskip
+Upravljač garaže može samostalno upravljati garažom bez dodatnih
+pametnih komponenti. On je zamišljen kao da je već ugrađen i radi
+samostalno.
+
+\bigskip
+Pametni dodatak koji se sastoji od ESP32, RFID čitača i ultrazvučnog senzora
+dopunjuje postojeći garažni sustav, ali ne ometa njegov rad.
+Kao samostalna komponenta može funkcionirati kao modul za autentifikaciju
+korisnika ili za detekciju prisutnosti.
+
+\bigskip
+Home assistant je univerzalna komponenta koja objedinjuje sve smart home
+uređaje u jedno sučelje i omogućuje napredne automatizacije. Podrazumijeva
+se da korisnik već posjeduje aktivnu instancu. Uz Home assistant, korisnik
+vjerojatno ima aktivnu instancu nekog MQTT brokera koju koristi za već
+postojeće smart home uređaje. ESP32 bi trebalo konfigurati da koristi
+navedenu MQTT instancu, te u Home assistant sustavu konfigurati MQTT
+uređaj i sučelje.
+
+\subsection{Što u slučaju kvara}
+
+Na naš sustav može utjecati nekoliko vrsta kvarova. Poredani od najgoreg:
+\begin{itemize}
+  \item Nestanak struje - Cijeli sustav u potpunosti prestaje s radom
+  \item Kvar garažnog kontrolera - Onemogućeno upravljanje garažnim vratima.
+  \item Kvar pametnog kontrolera - Onemogućeno daljinsko upravljanje, RFID i detekcija pristutnosti.
+  \item Nestanak mreže - Onemogućeno upravljanje i slanje informacija preko MQTT sučelja.
+  \item Kvar Home Assistant instance - Onemogućen pristup Home Assistant aplikaciji.
+\end{itemize}
+
+\noindent
+Zbog dizajna cijelog sustava, kvar pojedine komponente će onemogućiti samo one značajke
+koje ta komponenta pruža.
+
+\paragraph{Nestanak struje}
+
+Naravno da će nestanak struje onemogućiti cijeli rad sustava. Garaža ne posjeduje nikakvo
+baterijsko napajanje, što znači da naš sustav također ne posjeduje jedno.
+Garažna vrata su dizajnirana da se mogu ručno otvoriti sa ključem bez korištenja motora.
+
+\paragraph{Kvar garažnog kontrolera}
+
+Garažna vrata se mogu ručno otvoriti sa ključem. Ovakav kvar bi onemogućio motorizirano
+otvaranje garažnih vrata, ali pametni sustav bi nastavio funkcionirati. To bi značilo
+da i dalje imamo RFID čitač (koji možemo koristiti za druge stvari u Home Assistant-u)
+te detekciju pristutnosti u garaži.
+
+\paragraph{Kvar pametnog kontrolera}
+
+Kvar u sustavu sa ESP32 uređajem bi onemogućio sve značajke koje on nudi, a to su
+daljinsko upravljanje, detekcija prisutnosti i RFID čitač. Garažna vrata bi nastavila
+funkcionirati na normalan način.
+
+\paragraph{Nestanak mreže}
+
+Ako izgubimo mrežnu povezanost, izgubit ćemo svo daljinsko upravljanje koje ovisi o
+mreži. To se ne odnosi na ESPNOW jer taj protokol nije ovistan o pristutnosti WiFi mreže.
+
+\paragraph{Kvar Home Assistant instance}
+
+Izgubili bi pristup Home Assistant aplikaciji, te svim automatizacijama koje smo
+konfigurirali. Pametni kontroler bi nastavio funkcionirati kao i do sada, te RFID
+autentifikacija bi nastavila funkcionirati jer su sve dozvoljene kartice pohranjene
+i lokalno na uređaju. Značajke koje ovise o Home Assistant sustavu bi bile onemogućene.
