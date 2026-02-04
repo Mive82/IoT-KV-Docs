@@ -1,0 +1,35 @@
+\newpage
+
+\section{Prilozi}
+
+\paragraph{Source kod}
+Source kod od garažnog kontrolera, ESP32 `pametnog' kontrolera i ESP32 daljinskog upravljača (automobil)
+se nalazi na sljedećem git repozitoriju: \url{https://github.com/Mive82/IoT-KV}
+
+\paragraph{Home Assistant yaml konfiguracija}.
+
+\begin{listing}[H]
+  \begin{minted}{yaml}
+mqtt:
+  - cover:
+      name: "Garaža"
+      device_class: "garage"
+      state_topic: "/garage/state"
+      state_open: "GARAGE_OPEN"
+      state_opening: "GARAGE_OPENING"
+      state_closed: "GARAGE_CLOSED"
+      state_closing: "GARAGE_CLOSING"
+      state_stopped: "GARAGE_STOPPED"
+      optimistic: false
+  - button:
+      name: "Garaža"
+      qos: 1
+      command_topic: "/garage/switch"
+      payload_press: "OPEN"
+  - sensor:
+      name: "Raw Ultrasound Distance"
+      device_class: "distance"
+      unit_of_measurement: "cm"
+      state_topic: "/garage/presence/distance"
+  \end{minted}
+\end{listing}

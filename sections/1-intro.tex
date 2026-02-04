@@ -1,3 +1,17 @@
 \section{Uvod}
 
-Ovo je uvod. Bit će napisan na kraju.
+Većina postojećih garažnih sustava nema nikakve `pametne' mogućnosti,
+ili ako imaju, najčešće sva komunikacija ide preko proizvođačevih servera
+i aplikacija.
+
+Cilj ovog projekta jest napraviti sustav koji će omogućiti retrofitanje
+starijih garažnih sustava kako bi se dodale mogućnosti daljinske kontrole.
+Dodatno, cijeli sustav je integriran u Home Assistant, što osigurava privatnost
+podataka, neovisnost od proizvođača i jednostavnu integraciju za ostatkom
+sustava koji je već povezan na lokalnu Home Assistant instancu.
+
+U sklopu projekta su realizirana dva sustava: Maketa obične garaže i
+retrofit sustav.
+Za običnu garažu je korišten mikroupravljač Atmega328p od ATMEL-a, dok
+je za retrofit sustav korišten ESP32 mikroupravljač od Espressif-a koji
+nudi bežičnu mrežnu povezivost.

@@ -1,15 +1,106 @@
 \newpage
 
-\section{Korisničko sučelje}
+\section{Home Assistant i korisničko sučelje}
 
 Home Assistant nudi prilično fleksibilno web sučelje. Možemo ga strukturirati
 u dashboard-e, te svaki dashboard urediti po želji.
-Cilj je na glavni dashboard dodati tipkalo koje će omogućiti upravljanje
-garažom i prikaz stanja sve u jednome.
+Cilj je na glavni dashboard dodati odjeljak koje će omogućiti upravljanje
+garažom, prikazati stanja vrata i prisutnost automobila.
+
+\subsection{Dodavanje komponenti}
+
+Uređaji u Home Assistant-u su hijerarhijski posloženi u nekoliko kategorija:
+\textbf{Integracije} $\rightarrow$ \textbf{Entiteti} $\rightarrow$ \textbf{Uređaji}.
+Integracije nude entitete koji se mogu grupirati po uređajima. Za naš projekt ćemo
+koristiti MQTT\footnote{\url{https://www.home-assistant.io/integrations/mqtt/}} 
+integraciju koja sama nudi više različitih integracija kao komponente. Postoji
+nekoliko načina za dodati komponente. 
+
+Prvi način je putem grafičkog sučelja. 
+Međutim, tu smo ograničeni sa odabirom jer nisu sve integracije implementirane
+u grafičkom konfiguratoru. Dodatno, pošto se komponente koje su dodane putem
+grafičkog sučelja spremaju direktno u Home Assistantovu SQLite bazu, ne mogu se
+jednostavno urediti. Ovakav način dodavanja MQTT komponenti nije preporučen.
+
+Drugi način jest ručno dodavanje uređaja putem \texttt{.yaml} konfiguracijskih
+datoteka. Svi parametri pojedine konfiguracije su dostupni ovdje, te je ovo
+preporučen način dodavanja komponenti ako naš uređaj nije implementirao
+treći način.
+
+Treći način se naziva MQTT discovery\footnote{\url{https://www.home-assistant.io/integrations/mqtt/\#mqtt-discovery}}. 
+Ovdje je sam uređaj zadužen za slanje svih
+informacija o sebi i svojim entitetima na način koji Home Assistant razumije.
+Ovakvim načinom se može uvelike olakšati korisnicima integraciju uređaja u
+svoju instancu Home Assistanta bez poznavanja MQTT arhitekture samog uređaja.
+
+Za ovaj projekt smo ručno dodavali naše entitete u \texttt{.yaml} datoteke.
+
+Nakon što smo dodali naše komponente kao u Kodu \ref{lst:garage-yaml-example}, možemo na glavni
+dashboard Home Assistanta dodati naše komponente kao kartice. Njih dodajemo grafički (slika \ref{fig:dashboard-editor}), ali svaku
+karticu možemo grafički postaviti ili ju urediti u yaml-u. Kartice koje ćemo koristiti su prilično
+jednostavne:
+\begin{itemize}
+    \item Markdown kartica - Prikazuje Tekst `Garaža' i služi kao header sekcije
+    \item Button kartica - Pritiskom na ovaj button aktiviramo tipku za otvaranje 
+          garaže definiranu u Kodu \ref{lst:garage-yaml-example}.
+    \item Entity kartica - Prikazuje stanje entiteta kojeg mi želimo. 
+          U ovom slučaju prikazuje stanje entiteta \texttt{cover} i Kodu \ref{lst:garage-yaml-example}.
+\end{itemize}
+
+\begin{listing}[H]
+\begin{minted}{yaml}
+mqtt:
+  - cover:
+      name: "Garaža"
+      device_class: "garage"
+      state_topic: "/garage/state"
+      state_open: "GARAGE_OPEN"
+      state_opening: "GARAGE_OPENING"
+      state_closed: "GARAGE_CLOSED"
+      state_closing: "GARAGE_CLOSING"
+      state_stopped: "GARAGE_STOPPED"
+      optimistic: false
+  - button:
+      name: "Garaža"
+      qos: 1
+      command_topic: "/garage/switch"
+      payload_press: "OPEN"
+\end{minted}
+\caption{Primjer Yaml konfiguracije za prikaz stanja i aktivaciju garažnih vrata.}
+\label{lst:garage-yaml-example}
+\end{listing}
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphics[width=0.7\textwidth]{images/garage-button.jpeg}
-        \caption{Potencijalni izgled tipkala i prikaza stanja}
+
+        \includegraphics[width=\textwidth]{images/hass-homescreen-edit.png}
+        \caption{Prikaz uređivača kartica}
+        \label{fig:dashboard-editor}
     \end{center}
 \end{figure}
+
+\subsection{Pomagači i automatizacije}
+
+Kako bi lakše postigli ciljanu funkcionalnost našeg Home Assistant sustava, možemo
+koristiti `Pomagače'. U suštini, to su virtualni entiteti koje kreiramo iz sučelja
+i oni se mogu koristiti u daljnjim automatizacijama.
+
+Želimo napraviti sustav detekcije automobila, ali želimo ostaviti mogućnost lakog
+uređivanja parametara. ESP32 šalje trenutnu vrijednost udaljenosti sa ultrazvučnog
+senzora preko MQTT. Unutar Home Assistant-a možemo definirati virtualni binarni
+senzor sa histerezom. Taj senzor će iz vrijednosti udaljenosti uz pomoć pragova
+odlučiti je li automobil parkiran u garaži ili nije.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphics[width=\textwidth]{images/hass-helper-edit.png}
+    \end{center}
+    \caption{Uređivanje postavki pomagača}
+\end{figure}
+
+\bigskip
+
+Jedna od glavnih čari Home Assistanta jest mogućnost automatizacije. U suštini
+su to jednostavne \texttt{if else} tvrdnje, ali omogućuju povezivanje više različitih
+uređaja. Primjer automatizacije koji bi mogli napraviti jest da se garaža automatski
+zatvori kada detektira isparkiravanje automobila.

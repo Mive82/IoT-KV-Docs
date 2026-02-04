@@ -27,6 +27,7 @@
 \usepackage{secdot}
 \usepackage{fancyhdr}
 \usepackage{indentfirst}
+\usepackage[bottom]{footmisc} % Foornoteovi na dnu stranice
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -67,7 +68,7 @@ framesep=2mm,
 baselinestretch=1.0,
 fontsize=\footnotesize,
 linenos}
-\setminted{frame=none,
+\setminted{frame=single,
 framesep=2mm,
 baselinestretch=1.0,
 fontsize=\footnotesize}
@@ -186,7 +187,7 @@ INFORMACIJSKIH TEHNOLOGIJA OSIJEK}
 \fontsize{14}{14}
 \selectfont
 \vspace*{\fill}
-\textbf{Osijek, 2025.}
+\textbf{Osijek, 2026.}
 \end{center}
 \end{titlepage}
 
@@ -207,10 +208,13 @@ INFORMACIJSKIH TEHNOLOGIJA OSIJEK}
 
 \pagenumbering{arabic}
 
-% \include{sections/1-intro}
+\include{sections/1-intro}
 \include{sections/2-specifications}
 \include{sections/3-hwsolution}
 \include{sections/4-technologySelection}
+\include{sections/5-swsolution}
 \include{sections/5-gui-design}
+\include{sections/6-dev-strategy}
+\include{sections/7-extras}
 
 \end{document}

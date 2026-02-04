@@ -1,0 +1,184 @@
+\newpage
+
+\section{Softversko rješenje}
+
+Dobar odabir hardvera nam ništa ne znači bez kvalitetno napisanog softvera.
+U ovom poglavlju ćemo detaljnije proći kroz komponente softvera u svakom
+dijelu sustava, počevši od garažnog upravljača.
+
+Glavna filozofija pisanja ovih programa bila je: `Radi što manje'. Ideja je
+da program u svakoj iteraciji glavne petlje radi što je manje zadataka moguće
+i da tijekom cijelog svog vremena rada provede 99.9\% vremena spavajući.
+
+Softver svih komponenti sustava se odvija oko \textit{Event Queue} koncepta,
+odnosno reda događaja. Glavna petlja čeka
+za neki događaj, obradi ga i odmah se vrati nazad na čekanje idućeg događaja.
+Kod svih komponenti je osigurano da će procesor veliku većinu svojeg vremena
+provesti na spavanju dok čega događaj.
+
+\subsection{Garažni kontroler}
+
+Maketu garažnog kontrolera smo napravili sa Atmega328p mikroupravljačem.
+Kako želimo napraviti da softver bude što manji i radi što manje, odlučili smo
+izbaciti Arduino IDE, te koristiti čisti AVR C.
+
+\subsubsection{Scheduler}
+
+Koristeći jedan od Timer/Counter uređaja, napravili smo jako jednostavni
+`Task scheduler'. Sastoji se od jedne prekidne rutine koja se izvodi svake
+4 milisekunde, odnosno 250Hz. Ta prekidna rutina radi nekoliko vrlo jednostavnih
+provjera te šalje odgovarajuće zadatke u red događaja. Glavna petlja zatim
+preuzima događaj i obrađuje ga.
+
+Interrupt rutina radi sljedeće operacije pri svakoj iteraciji:
+\begin{itemize}
+  \item Prati stanje limit-switcheva. Također implementiran debounce.
+  \item Prati stanje matričnog tipkala.
+\end{itemize}
+Niti jedna od navedenih operacija ne ulazi u petlje ili se igdje zadržava.
+Vrijeme izvođenja je u potpunosti determinističko i kratko. Za svu daljnju
+obradu se šalje događaj u glavnu petlju.
+
+\begin{listing}[H]
+  \begin{minted}{C}
+static void timer_setup_250hz(void)
+{
+  // 16Mhz / 256 = 62.5kHz
+  TCCR0B |= (1 << CS02);
+  // Timer counts to 250 before triggering an interrupt
+  // 62.5 kHz / 250 = 250Hz
+  OCR0A = 250;
+
+  // Setup timer modes and interrupts
+  TCCR0A |= (1 << WGM01);
+  TIMSK0 |= (1 << OCIE0A);
+}
+  \end{minted}
+  \caption{Namještanje frekvencije Timer/Counter interrupta}
+\end{listing}
+
+\subsubsection{Spavanje}
+\label{subsubsec:atmega-sleep}
+
+Kako bi osigurali da procesor spava dok čeka na sljedeći događaj, koristit ćemo
+AVR instrukciju \texttt{sleep}. Stavljamo procesor u IDLE način rada, gdje je 
+takt glavnog procesora zaustavljen, ali sva ostala periferija nastavlja raditi.
+Procesor se probudi i nastavi gdje je stao čim se dogodi neki prekid. Ako strukturiramo program tako da
+pozovemo \texttt{sleep} nakon što obradimo sve događaje na čekanju, efektivno smo napravili
+da program `spava' dok čeka sljedeći događaj. Garantiran je interrupt svakih 4ms,
+tako da će svakih 4ms program provjeriti ima li događaja za obraditi.
+
+
+\begin{listing}[H]
+  \begin{minted}{C}
+timer_setup_250hz();
+sei();
+while(1)
+{
+  // While there are new events present
+  while(event_queue_dequeue(&e_queue, &event) == DEQUEUE_RESULT_SUCCESS)
+  {
+    // Handle event
+  }
+  // Set sleep to IDLE mode
+  set_sleep_mode(0);
+  // Go to sleep
+  sleep_mode();
+}
+  \end{minted}
+  \caption{Implementacija spavanja}
+\end{listing}
+
+\subsubsection{I2C komunikacija}
+
+Atmega može raditi kao I2C slave uređaj. I2C hardver podržava prekide, te će se
+za svaku bitnu promjenu stanja na I2C linijama okinuti interrupt rutina.
+Unutar te rutine implementiramo slanje odgovora, ACK-a ili NACK-a.
+Sjetimo se kako je definirano spavanje uređaja (\ref{subsubsec:atmega-sleep}).
+Svaki put kada se okine interrupt i primi I2C naredba, procesor će odmah obraditi
+zadani događaj. Što znači da ne gubimo na responzivnosti prilikom upravljanja
+preko I2C sabirnice.
+
+\begin{listing}[H]
+  \begin{minted}{C}
+// Got addressed for "write", reset state
+case TW_SR_SLA_ACK:
+  i2c_read_state = 0;
+  TWCR = (1 << TWIE) | (1 << TWEA) | (1 << TWEN) | (1 << TWINT);
+  break;
+// Data received from master
+case TW_SR_DATA_ACK:
+  reg_val.reg = TWDR;
+  // First is the "address" byte. We don't care about it
+  if(i2c_read_state == 0)
+  {
+    i2c_read_state = 1;
+  }
+  // Next is actual data
+  else{
+    if(reg_val.s.command)
+    {
+      EVENT_SET(event, EVENT_ACTUATE_DOOR);
+      event_queue_enqueue(&e_queue, &event);
+    }
+  }
+  TWCR = (1 << TWIE) | (1 << TWEA) | (1 << TWEN) | (1 << TWINT);
+  break;
+  \end{minted}
+  \caption{Obrađivanje I2C naredbe za pokretanje garaže}
+\end{listing}
+
+\subsection{ESP32 Dodatak}
+
+ESP32 sustav nam služi kao `pametni' dodatak na obični upravljač garažom.
+Zbog istih razloga kao i za Atmegu, nećemo koristiti Arduino IDE, nego
+Espressif-ovo ESP-IDF programsko okruženje. Program koji mi napišemo
+se izvodi na FreeRTOS operacijskom sustavu, tako da je sav scheduling
+i redovi događaja već implementirani za nas. Također, ESP-IDF nudi
+mogućnost preuzimanja programskih komponenti (slično kao i Arduino library)
+kako bi nam olakšali upravljanje određenim hardverom.
+
+\subsubsection{Struktura}
+
+\paragraph{WiFi}
+ESP32 ima WiFi mogućnost. Nakon inicijalizacije wifi sustava, pokreće se interni
+event loop. Mi moramo registrirati funkciju koja će se pozvati pri svakom događaju.
+Možemo iskoristiti tu funkciju kako bi započeli MQTT sustav.
+
+\paragraph{MQTT}
+ESP-IDF ima ugrađenu MQTT client implementaciju koja je odmah spremna za korištenje.
+Tijekom inicijalizacije moramo registrirati callback funkciju koja će se izvršiti
+za svaki MQTT događaj. Unutar te funkcije ćemo primati podatke za pretplaćene teme.
+Nakon svakog primljenog podatka, šaljemo u glavnu petlju odgovarajući događaj.
+
+\paragraph{RFID}
+Koristili smo komponentu\footnote{\url{https://github.com/abobija/esp-idf-rc522}} 
+sa interneta kako bi upravljali sa NXP MFRC522 čitačem.
+Tijekom inicijalizacije također moramo registrirati callback funkciju koja će izvršiti
+kada se pojavi RFID kartica i kada se ukloni. Kartice se razlikuju sa UID (Unique ID).
+Popis dozvoljenih UID-eva je spremljen u posebnoj particiji na Flash memoriji
+od ESP32.
+
+\paragraph{Ultrazvuk}
+Također smo koristiti komponentu\footnote{\url{https://components.espressif.com/components/esp-idf-lib/ultrasonic}} 
+sa interneta za lakše upravljanje ultrazvučnim senzorom. Zbog jednostavnosti senzora,
+nema potrebe za internim event loopom, nego trebamo ručno periodički pozivati funkciju
+za mjerenje udaljenosti. To možemo raditi uz pomoć timera\footnote{\url{https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/esp_timer.html}}
+i glavne petlje.
+
+\paragraph{ESPNOW}
+Ostale su još dvije stvari: ESPNOW i glavna petlja. Za ESPNOW je ista stvar kao i do sada.
+Jedina mana jest što ESPNOW mora raditi na istom kanalu kao i WiFi mreža. Međutim,
+mi imamo kontrolu nad vlastitom WiFi mrežom, pa možemo jednostavno odrediti kanal na
+pristupnoj točki unutar rutera.
+Tijekom inicijalizacije ESPNOW sustava možemo dati dvije callback funkcije. Jedna
+se poziva kada su podaci uspješno poslani, dok se druga poziva kada su podaci
+uspješno primljeni.
+
+\paragraph{Glavna petlja}
+Glavnu petlju izvršavamo unutar vlastitog FreeRTOS taska. Na početku taska inicijaliziramo
+sve gore navedene sustave, timere i redove. Nakon toga se pokreće glavna petlja
+koja veliku većinu svog vremena provede čekajući na \texttt{xQueueReceive} funkciji.
+To je FreeRTOS funkcija za dohvaćanje elemenata iz reda. Task koji čeka na prazan red
+će biti stavljen na spavanje i biti će probuđen kada se pojavi novi element u redu.
+
