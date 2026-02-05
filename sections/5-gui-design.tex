@@ -12,7 +12,7 @@ garažom, prikazati stanja vrata i prisutnost automobila.
 Uređaji u Home Assistant-u su hijerarhijski posloženi u nekoliko kategorija:
 \textbf{Integracije} $\rightarrow$ \textbf{Entiteti} $\rightarrow$ \textbf{Uređaji}.
 Integracije nude entitete koji se mogu grupirati po uređajima. Za naš projekt ćemo
-koristiti MQTT\footnote{\url{https://www.home-assistant.io/integrations/mqtt/}} 
+koristiti MQTT \cite{homeassistant-mqtt}
 integraciju koja sama nudi više različitih integracija kao komponente. Postoji
 nekoliko načina za dodati komponente. 
 
@@ -27,7 +27,7 @@ datoteka. Svi parametri pojedine konfiguracije su dostupni ovdje, te je ovo
 preporučen način dodavanja komponenti ako naš uređaj nije implementirao
 treći način.
 
-Treći način se naziva MQTT discovery\footnote{\url{https://www.home-assistant.io/integrations/mqtt/\#mqtt-discovery}}. 
+Treći način se naziva MQTT discovery \cite{homeassistant-mqtt-discovery}. 
 Ovdje je sam uređaj zadužen za slanje svih
 informacija o sebi i svojim entitetima na način koji Home Assistant razumije.
 Ovakvim načinom se može uvelike olakšati korisnicima integraciju uređaja u

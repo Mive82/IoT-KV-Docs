@@ -1,6 +1,6 @@
 \documentclass[12pt, a4paper]{article}
 % \usepackage{background}
-\usepackage[backend=bibtex,style=numeric,sorting=nyt]{biblatex}
+\usepackage[backend=biber,style=numeric,sorting=nyt]{biblatex}
 \usepackage{fontspec}
 \usepackage{graphicx}
 \usepackage{hyperref}
@@ -130,6 +130,7 @@ fontsize=\footnotesize}
 \titleformat{\subsubsection}
   {\fontsize{12}{9}\bfseries\selectfont}{\thesubsubsection.}{0.3em}{}
 
+\addbibresource{sources.bib} % The filename of the bibliography
 \begin{document}
 
 \sectionfont{
@@ -215,6 +216,10 @@ INFORMACIJSKIH TEHNOLOGIJA OSIJEK}
 \include{sections/5-swsolution}
 \include{sections/5-gui-design}
 \include{sections/6-dev-strategy}
+
+\phantomsection
+\printbibliography[heading=bibintoc]
+
 \include{sections/7-extras}
 
 \end{document}

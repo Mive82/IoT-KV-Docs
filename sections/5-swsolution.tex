@@ -152,7 +152,7 @@ za svaki MQTT događaj. Unutar te funkcije ćemo primati podatke za pretplaćene
 Nakon svakog primljenog podatka, šaljemo u glavnu petlju odgovarajući događaj.
 
 \paragraph{RFID}
-Koristili smo komponentu\footnote{\url{https://github.com/abobija/esp-idf-rc522}} 
+Koristili smo komponentu \cite{github-rc522} 
 sa interneta kako bi upravljali sa NXP MFRC522 čitačem.
 Tijekom inicijalizacije također moramo registrirati callback funkciju koja će izvršiti
 kada se pojavi RFID kartica i kada se ukloni. Kartice se razlikuju sa UID (Unique ID).
@@ -160,10 +160,10 @@ Popis dozvoljenih UID-eva je spremljen u posebnoj particiji na Flash memoriji
 od ESP32.
 
 \paragraph{Ultrazvuk}
-Također smo koristiti komponentu\footnote{\url{https://components.espressif.com/components/esp-idf-lib/ultrasonic}} 
+Također smo koristiti komponentu \cite{espidf-ultrasonic}
 sa interneta za lakše upravljanje ultrazvučnim senzorom. Zbog jednostavnosti senzora,
 nema potrebe za internim event loopom, nego trebamo ručno periodički pozivati funkciju
-za mjerenje udaljenosti. To možemo raditi uz pomoć timera\footnote{\url{https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/esp_timer.html}}
+za mjerenje udaljenosti. To možemo raditi uz pomoć timera \cite{espidf-esptimer}
 i glavne petlje.
 
 \paragraph{ESPNOW}
